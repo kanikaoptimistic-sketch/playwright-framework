@@ -1,36 +1,38 @@
 import {test,expect} from '@playwright/test';
+import { InventoryPage } from '../../../pages/InventoryPage';
+import { LoginPage } from '../../../pages/LoginPage';
 
 test.beforeEach('valid user can log in', async ({ page }) => {
-    await page.goto('/');                                  // uses baseURL from config
-    await page.getByTestId('username').fill(process.env.APP_USER!);
-    await page.getByTestId('password').fill(process.env.APP_PASSWORD!);
-    await page.getByRole('button', { name: 'Login' }).click();
-    await expect(page).toHaveURL(/inventory/);
+    const loginPage=new LoginPage(page);
+    await loginPage.open(); 
+    await loginPage.login(process.env.APP_USER!, process.env.APP_PASSWORD!);
+
+    await expect (page).toHaveURL(/inventory/);
 });
 
-test('adding a product to cart',async({page})=>{
-await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
-const cart = page.locator("//a[contains(@aria-label, 'Cart')]");
-await expect(cart).toHaveAttribute('aria-label', 'Cart, 1 items');
+test('adding a product updates the cart badge', async ({ page }) => {
+  const inventoryPage = new InventoryPage(page);
+  await inventoryPage.addToCart('Sauce Labs Backpack');
+
+  await expect(inventoryPage.header.cartBadge).toHaveText('1');
 });
 
 
 test('filter finds the right product card', async ({ page }) => {
-    // 1. Find the one card that contains "Sauce Labs Bike Light"
-    const card = page.getByTestId('inventory-item').filter({ hasText: 'Sauce Labs Bike Light' });
-  
-    // 2. Click "Add to cart" INSIDE that card only
-    await card.getByRole('button', { name: 'Add to cart' }).click();
-  
-    // 3. The same card's button should now say "Remove"
-    await expect(card.getByRole('button', { name: 'Remove' })).toBeVisible();
-  });
+
+     // 1. Find the one card that contains "Sauce Labs Bike Light"  
+    const  inventoryPage = new InventoryPage(page);
+    await inventoryPage.addToCart('Sauce Labs Bike Light');
+    await expect(inventoryPage.removeButton('Sauce Labs Bike Light')).toBeVisible();
+});
 
 
   test('sort by price low to high shows cheapest first', async ({ page }) => {
     // 1. Choose "Price (low to high)"
-    await page.getByTestId('product-sort-container').selectOption('lohi');
+
+    const inventoryPage=new InventoryPage(page);
+    await inventoryPage.sortBy("lohi");
   
     // 2. The first price on the page should be the cheapest
-    await expect(page.getByTestId('inventory-item-price').first()).toHaveText('$7.99');
+        await expect(inventoryPage.prices.first()).toHaveText('$7.99');
   });

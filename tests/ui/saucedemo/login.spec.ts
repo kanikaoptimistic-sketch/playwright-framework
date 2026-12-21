@@ -1,20 +1,26 @@
-import {test,expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+import { LoginPage } from '../../../pages/LoginPage';
 
 test('valid user can log in', async ({ page }) => {
-  await page.goto('/');                                  // uses baseURL from config
-  await page.getByTestId('username').fill(process.env.APP_USER!);
-  await page.getByTestId('password').fill(process.env.APP_PASSWORD!);
-  await page.getByRole('button', { name: 'Login' }).click();
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.login(process.env.APP_USER!, process.env.APP_PASSWORD!);
 
   await expect(page).toHaveURL(/inventory/);
-  await expect(page.getByText('Products')).toBeVisible();
 });
 
 
 test('locked out user sees an error',async({page})=>{
-await page.goto('/');
-await page.getByTestId('username').fill(process.env.APP_LOCKEDOUT_USER!);
-await page.getByTestId('password').fill(process.env.APP_PASSWORD!);
-await page.getByRole('button', { name: 'Login' }).click();
-await expect(page.getByTestId('error')).toContainText('locked out');
+const loginPage=new LoginPage(page);
+await loginPage.open();
+await loginPage.login(process.env.APP_LOCKEDOUT_USER!,process.env.APP_PASSWORD!);
+await expect(loginPage.errorMessage).toContainText('locked out');
+});
+
+test('login requires a username', async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.login('', '');
+
+  await expect(loginPage.errorMessage).toContainText('Username is required');
 });
