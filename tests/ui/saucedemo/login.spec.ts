@@ -1,8 +1,6 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../../pages/LoginPage';
+import { test, expect } from '../../../fixtures/pages'; 
 
-test('valid user can log in', async ({ page }) => {
-  const loginPage = new LoginPage(page);
+test('valid user can log in', async ({ loginPage,page }) => {
   await loginPage.open();
   await loginPage.login(process.env.APP_USER!, process.env.APP_PASSWORD!);
 
@@ -10,15 +8,13 @@ test('valid user can log in', async ({ page }) => {
 });
 
 
-test('locked out user sees an error',async({page})=>{
-const loginPage=new LoginPage(page);
+test('locked out user sees an error',async({loginPage})=>{
 await loginPage.open();
 await loginPage.login(process.env.APP_LOCKEDOUT_USER!,process.env.APP_PASSWORD!);
 await expect(loginPage.errorMessage).toContainText('locked out');
 });
 
-test('login requires a username', async ({ page }) => {
-  const loginPage = new LoginPage(page);
+test('login requires a username', async ({ loginPage }) => {
   await loginPage.open();
   await loginPage.login('', '');
 
