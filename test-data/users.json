@@ -1,0 +1,7 @@
+[
+    { "name": "standard user logs in",         "username": "standard_user",           "password": "secret_sauce", "shouldLogin": true },
+    { "name": "problem user logs in",          "username": "problem_user",            "password": "secret_sauce", "shouldLogin": true },
+    { "name": "performance glitch user logs in", "username": "performance_glitch_user", "password": "secret_sauce", "shouldLogin": true },
+    { "name": "locked out user is blocked",    "username": "locked_out_user",         "password": "secret_sauce", "shouldLogin": false, "error": "locked out" },
+    { "name": "wrong password is rejected",    "username": "standard_user",           "password": "wrong_pass",   "shouldLogin": false, "error": "do not match" }
+  ]

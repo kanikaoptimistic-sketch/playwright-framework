@@ -1,4 +1,5 @@
 import { test, expect } from '../../../fixtures/pages'; 
+import { buildCheckoutDetails } from '../../../test-data/factories';
 
 test.beforeEach(async ({ loginPage, inventoryPage, cartPage }) => {
     await loginPage.open();
@@ -9,12 +10,14 @@ test.beforeEach(async ({ loginPage, inventoryPage, cartPage }) => {
   });
   
   test('user can buy a product end to end', async ({ checkoutPage }) => {
-    await checkoutPage.fillDetails('Kanika', 'Arora', '110034');
+    const details = buildCheckoutDetails();                    // all random
+    await checkoutPage.fillDetails(details.firstName, details.lastName, details.postalCode);
     await checkoutPage.finish();
     await expect(checkoutPage.completeHeader).toHaveText('Thank you for your order!');
   });
   
   test('checkout requires a first name', async ({ checkoutPage }) => {
-    await checkoutPage.fillDetails('', '', '');
+    const details = buildCheckoutDetails({ firstName: '' });   // random, EXCEPT an empty first name
+    await checkoutPage.fillDetails(details.firstName, details.lastName, details.postalCode);
     await expect(checkoutPage.errorMessage).toHaveText('Error: First Name is required');
   });
