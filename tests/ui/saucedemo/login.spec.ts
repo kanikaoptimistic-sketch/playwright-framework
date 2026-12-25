@@ -1,6 +1,7 @@
 import { test, expect } from '../../../fixtures/pages'; 
+test.use({ storageState: { cookies: [], origins: [] } });
 
-test('valid user can log in', async ({ loginPage,page }) => {
+test('valid user can log in',{tag:'@smoke'}, async ({ loginPage,page }) => {
   await loginPage.open();
   await loginPage.login(process.env.APP_USER!, process.env.APP_PASSWORD!);
 

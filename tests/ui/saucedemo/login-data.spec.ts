@@ -1,5 +1,6 @@
 import { readFileSync } from 'fs';
 import { test, expect } from '../../../fixtures/pages';
+test.use({ storageState: { cookies: [], origins: [] } });
 
 type LoginCase = {
   name: string;

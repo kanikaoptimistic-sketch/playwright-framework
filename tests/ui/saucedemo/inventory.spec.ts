@@ -1,10 +1,7 @@
 import { test, expect } from '../../../fixtures/pages'; 
 
-test.beforeEach('valid user can log in', async ({ page,loginPage }) => {
-    await loginPage.open(); 
-    await loginPage.login(process.env.APP_USER!, process.env.APP_PASSWORD!);
-
-    await expect (page).toHaveURL(/inventory/);
+test.beforeEach(async ({ inventoryPage }) => {
+  await inventoryPage.open();
 });
 
 test('adding a product updates the cart badge', async ({inventoryPage }) => {
